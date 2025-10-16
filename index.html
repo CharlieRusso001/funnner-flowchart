@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Flowchart Builder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .config-panel {
+            width: 400px;
+            background: #2d2d2d;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .config-header {
+            background: #404040;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .config-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .config-textarea {
+            flex: 1;
+            border: 2px solid #555;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+
+        .config-textarea:focus {
+            border-color: #666;
+        }
+
+        .config-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: #404040;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #505050;
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: #ffffff;
+            border: 1px solid #555;
+        }
+
+        .btn-secondary:hover {
+            background: #444;
+        }
+
+        .flowchart-panel {
+            flex: 1;
+            background: #2d2d2d;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .flowchart-header {
+            background: #404040;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .flowchart-content {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flowchart-svg {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        .flowchart-svg:active {
+            cursor: grabbing;
+        }
+
+        .controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(64, 64, 64, 0.9);
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(80, 80, 80, 0.9);
+            transform: scale(1.1);
+        }
+
+        .node {
+            cursor: move;
+            user-select: none;
+        }
+
+        .node-rect {
+            stroke: #666;
+            stroke-width: 2;
+            rx: 8;
+            transition: all 0.3s ease;
+        }
+
+        .node-rect:hover {
+            stroke-width: 3;
+            opacity: 0.8;
+        }
+
+        .node-text {
+            fill: white;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            pointer-events: none;
+        }
+
+        .connection {
+            stroke: #888;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+
+        .example-config {
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .example-config h4 {
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .example-config pre {
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 11px;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="config-panel">
+            <div class="config-header">
+                Flowchart Configuration
+            </div>
+            <div class="config-content">
+                <textarea class="config-textarea" id="configText" placeholder="Enter your flowchart configuration here...">Start: Blue
+  Process Data
+  Is Valid?
+    End Process: Green
+    Process Data: Red
+
+# Just type node names to create blocks!
+# Indent with spaces to create connections
+# Add colors with : ColorName or : #hexcode</textarea>
+                <div class="config-buttons">
+                    <button class="btn btn-primary" onclick="generateFlowchart()">Reset Positions</button>
+                    <button class="btn btn-secondary" onclick="exportPNGCanvas()">Export PNG</button>
+                    <button class="btn btn-secondary" onclick="exportPDF()">Export PDF</button>
+                    <button class="btn btn-secondary" onclick="exportSVG()" style="display: none;">Export SVG</button>
+                </div>
+                <div style="margin-top: 10px; font-size: 12px; color: #888; text-align: center;">
+                    Live updates enabled - changes appear automatically!
+                </div>
+                <div class="example-config">
+                    <h4>Super Simple Format:</h4>
+                    <pre>Start: Blue
+  Process Data
+  Decision?
+    End: Green
+    Back to Start: Red
+
+# Just type node names!
+# Indent with spaces for connections
+# Add colors with : ColorName or : #ff0000</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="flowchart-panel">
+            <div class="flowchart-header">
+                Interactive Flowchart
+            </div>
+            <div class="flowchart-content">
+                <div class="controls">
+                    <button class="control-btn" onclick="zoomIn()" title="Zoom In">+</button>
+                    <button class="control-btn" onclick="zoomOut()" title="Zoom Out">-</button>
+                    <button class="control-btn" onclick="resetView()" title="Reset View">H</button>
+                </div>
+                <svg class="flowchart-svg" id="flowchartSvg" width="100%" height="100%" viewBox="0 0 800 600">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                                refX="9" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#666" />
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class FlowchartBuilder {
+            constructor() {
+                this.svg = document.getElementById('flowchartSvg');
+                
+                if (!this.svg) {
+                    return;
+                }
+                
+                this.nodes = new Map();
+                this.connections = [];
+                this.scale = 1;
+                this.translateX = 0;
+                this.translateY = 0;
+                this.isDragging = false;
+                this.dragStart = { x: 0, y: 0 };
+                this.nodePositions = new Map();
+                
+                this.flowchartGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                this.flowchartGroup.setAttribute('id', 'flowchartGroup');
+                this.svg.appendChild(this.flowchartGroup);
+                
+                this.setupEventListeners();
+                this.generateFlowchart();
+            }
+
+            setupEventListeners() {
+                this.svg.addEventListener('mousedown', (e) => {
+                    if (e.target === this.svg) {
+                        this.isDragging = true;
+                        this.dragStart = { x: e.clientX - this.translateX, y: e.clientY - this.translateY };
+                    }
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (this.isDragging) {
+                        this.translateX = e.clientX - this.dragStart.x;
+                        this.translateY = e.clientY - this.dragStart.y;
+                        this.updateTransform();
+                    }
+                });
+
+                document.addEventListener('mouseup', () => {
+                    this.isDragging = false;
+                });
+
+                this.svg.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const svgRect = this.svg.getBoundingClientRect();
+                    const mouseX = e.clientX - svgRect.left;
+                    const mouseY = e.clientY - svgRect.top;
+                    
+                    const scaleFactor = e.deltaY > 0 ? 0.9 : 1.1;
+                    this.scale *= scaleFactor;
+                    this.scale = Math.max(0.1, Math.min(5, this.scale));
+                    
+                    this.translateX = mouseX - (mouseX - this.translateX) * scaleFactor;
+                    this.translateY = mouseY - (mouseY - this.translateY) * scaleFactor;
+                    
+                    this.updateTransform();
+                });
+            }
+
+            updateTransform() {
+                const transform = `translate(${this.translateX}, ${this.translateY}) scale(${this.scale})`;
+                this.flowchartGroup.setAttribute('transform', transform);
+            }
+
+            parseConfig(configText) {
+                const lines = configText.trim().split('\n');
+                const nodes = new Map();
+                const connections = [];
+                const nodeStack = [];
+
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    const trimmedLine = line.trim();
+                    
+                    if (!trimmedLine || trimmedLine.startsWith('#')) continue;
+
+                    const indentLevel = line.length - line.trimStart().length;
+                    const spacesPerLevel = 2;
+                    const level = Math.floor(indentLevel / spacesPerLevel);
+
+                    let nodeName, nodeColor = '#4facfe';
+                    
+                    if (trimmedLine.includes(':')) {
+                        const parts = trimmedLine.split(':');
+                        nodeName = parts[0].trim();
+                        const colorPart = parts.slice(1).join(':').trim();
+                        
+                        if (colorPart) {
+                            if (colorPart.startsWith('#')) {
+                                nodeColor = colorPart;
+                            } else {
+                                nodeColor = this.getColorHex(colorPart);
+                            }
+                        }
+                    } else {
+                        nodeName = trimmedLine;
+                    }
+
+                    nodes.set(nodeName, { text: nodeName, color: nodeColor });
+
+                    if (level > 0 && nodeStack.length >= level) {
+                        const parentNode = nodeStack[level - 1];
+                        connections.push({
+                            from: parentNode,
+                            to: nodeName,
+                            label: ''
+                        });
+                    }
+
+                    nodeStack[level] = nodeName;
+                    for (let j = level + 1; j < nodeStack.length; j++) {
+                        nodeStack[j] = undefined;
+                    }
+                }
+
+                return { nodes, connections };
+            }
+
+            getColorHex(colorName) {
+                const colors = {
+                    'red': '#ff4444',
+                    'green': '#44ff44',
+                    'blue': '#4444ff',
+                    'yellow': '#ffff44',
+                    'orange': '#ff8844',
+                    'purple': '#8844ff',
+                    'pink': '#ff44ff',
+                    'cyan': '#44ffff',
+                    'lime': '#88ff44',
+                    'magenta': '#ff44aa',
+                    'brown': '#aa6644',
+                    'gray': '#888888',
+                    'grey': '#888888',
+                    'black': '#000000',
+                    'white': '#ffffff',
+                    'navy': '#000080',
+                    'teal': '#008080',
+                    'maroon': '#800000',
+                    'olive': '#808000'
+                };
+                return colors[colorName.toLowerCase()] || '#4facfe';
+            }
+
+            generateFlowchart() {
+                const configText = document.getElementById('configText').value;
+                
+                const { nodes, connections } = this.parseConfig(configText);
+                
+                this.nodes = nodes;
+                this.connections = connections;
+                
+                this.renderFlowchart();
+            }
+
+            renderFlowchart() {
+                this.flowchartGroup.innerHTML = '';
+
+                if (this.nodes.size === 0) {
+                    return;
+                }
+                
+                const nodeNames = Array.from(this.nodes.keys());
+                const nodeWidth = 120;
+                const nodeHeight = 60;
+                const spacing = 200;
+
+                const cols = Math.ceil(Math.sqrt(nodeNames.length));
+                const rows = Math.ceil(nodeNames.length / cols);
+
+                nodeNames.forEach((nodeName, index) => {
+                    const col = index % cols;
+                    const row = Math.floor(index / cols);
+                    
+                    const x = col * spacing + 100;
+                    const y = row * spacing + 100;
+
+                    this.nodePositions.set(nodeName, { x, y });
+
+                    const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    nodeGroup.setAttribute('class', 'node');
+                    nodeGroup.setAttribute('data-node', nodeName);
+
+                    const nodeRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    nodeRect.setAttribute('class', 'node-rect');
+                    nodeRect.setAttribute('x', x - nodeWidth/2);
+                    nodeRect.setAttribute('y', y - nodeHeight/2);
+                    nodeRect.setAttribute('width', nodeWidth);
+                    nodeRect.setAttribute('height', nodeHeight);
+                    
+                    const nodeData = this.nodes.get(nodeName);
+                    nodeRect.setAttribute('fill', nodeData.color);
+
+                    const nodeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    nodeText.setAttribute('class', 'node-text');
+                    nodeText.setAttribute('x', x);
+                    nodeText.setAttribute('y', y);
+                    nodeText.textContent = nodeData.text;
+
+                    nodeGroup.appendChild(nodeRect);
+                    nodeGroup.appendChild(nodeText);
+
+                    this.makeNodeDraggable(nodeGroup, nodeName);
+
+                    this.flowchartGroup.appendChild(nodeGroup);
+                });
+
+                this.connections.forEach(conn => {
+                    const fromPos = this.nodePositions.get(conn.from);
+                    const toPos = this.nodePositions.get(conn.to);
+
+                    if (fromPos && toPos) {
+                        this.drawConnection(fromPos, toPos, conn.label);
+                    }
+                });
+            }
+
+            makeNodeDraggable(nodeGroup, nodeName) {
+                let isDragging = false;
+                let startPos = { x: 0, y: 0 };
+
+                nodeGroup.addEventListener('mousedown', (e) => {
+                    e.stopPropagation();
+                    isDragging = true;
+                    const svgRect = this.svg.getBoundingClientRect();
+                    startPos = {
+                        x: e.clientX - svgRect.left,
+                        y: e.clientY - svgRect.top
+                    };
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (isDragging) {
+                        const svgRect = this.svg.getBoundingClientRect();
+                        const currentPos = {
+                            x: e.clientX - svgRect.left,
+                            y: e.clientY - svgRect.top
+                        };
+
+                        const deltaX = (currentPos.x - startPos.x) / this.scale;
+                        const deltaY = (currentPos.y - startPos.y) / this.scale;
+
+                        const nodePos = this.nodePositions.get(nodeName);
+                        const newX = nodePos.x + deltaX;
+                        const newY = nodePos.y + deltaY;
+
+                        this.nodePositions.set(nodeName, { x: newX, y: newY });
+
+                        // Update node position
+                        const nodeRect = nodeGroup.querySelector('.node-rect');
+                        const nodeText = nodeGroup.querySelector('.node-text');
+                        
+                        nodeRect.setAttribute('x', newX - 60);
+                        nodeRect.setAttribute('y', newY - 30);
+                        nodeText.setAttribute('x', newX);
+                        nodeText.setAttribute('y', newY);
+
+                        startPos = currentPos;
+                    }
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (isDragging) {
+                        isDragging = false;
+                        this.updateConnections();
+                    }
+                });
+            }
+
+            drawConnection(fromPos, toPos, label) {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                line.setAttribute('class', 'connection');
+
+                const dx = toPos.x - fromPos.x;
+                const dy = toPos.y - fromPos.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 0) {
+                    const unitX = dx / distance;
+                    const unitY = dy / distance;
+                    
+                    const startX = fromPos.x + unitX * 60;
+                    const startY = fromPos.y + unitY * 30;
+                    const endX = toPos.x - unitX * 60;
+                    const endY = toPos.y - unitY * 30;
+
+                    const path = `M ${startX} ${startY} L ${endX} ${endY}`;
+                    line.setAttribute('d', path);
+                }
+
+                this.flowchartGroup.appendChild(line);
+
+                if (label) {
+                    const midX = (fromPos.x + toPos.x) / 2;
+                    const midY = (fromPos.y + toPos.y) / 2;
+                    
+                    const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    labelText.setAttribute('x', midX);
+                    labelText.setAttribute('y', midY - 10);
+                    labelText.setAttribute('text-anchor', 'middle');
+                    labelText.setAttribute('font-size', '12');
+                    labelText.setAttribute('fill', '#333');
+                    labelText.setAttribute('background', 'white');
+                    labelText.textContent = label;
+                    
+                    this.flowchartGroup.appendChild(labelText);
+                }
+            }
+
+            updateConnections() {
+                const connections = this.flowchartGroup.querySelectorAll('.connection');
+                connections.forEach(conn => conn.remove());
+
+                this.connections.forEach(conn => {
+                    const fromPos = this.nodePositions.get(conn.from);
+                    const toPos = this.nodePositions.get(conn.to);
+
+                    if (fromPos && toPos) {
+                        this.drawConnection(fromPos, toPos, conn.label);
+                    }
+                });
+            }
+
+            exportPNG() {
+                const controls = document.querySelector('.controls');
+                const originalDisplay = controls ? controls.style.display : '';
+                if (controls) {
+                    controls.style.display = 'none';
+                }
+                
+                const transform = this.flowchartGroup.getAttribute('transform');
+                
+                this.flowchartGroup.removeAttribute('transform');
+                
+                let bbox;
+                try {
+                    bbox = this.flowchartGroup.getBBox();
+                } catch (e) {
+                    bbox = { x: 0, y: 0, width: 800, height: 600 };
+                }
+                
+                const exportSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                exportSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                
+                const defs = this.svg.querySelector('defs');
+                if (defs) {
+                    exportSvg.appendChild(defs.cloneNode(true));
+                }
+                
+                const flowchartClone = this.flowchartGroup.cloneNode(true);
+                exportSvg.appendChild(flowchartClone);
+                
+                const padding = 50;
+                exportSvg.setAttribute('viewBox', `${bbox.x - padding} ${bbox.y - padding} ${bbox.width + 2*padding} ${bbox.height + 2*padding}`);
+                exportSvg.setAttribute('width', bbox.width + 2*padding);
+                exportSvg.setAttribute('height', bbox.height + 2*padding);
+                
+                const svgData = new XMLSerializer().serializeToString(exportSvg);
+                
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+
+                canvas.width = bbox.width + 2*padding;
+                canvas.height = bbox.height + 2*padding;
+
+                img.onload = () => {
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    
+                    const link = document.createElement('a');
+                    link.download = 'flowchart.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+
+                img.onerror = (e) => {
+                    alert('Export failed. Please try again.');
+                };
+
+                const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+                const url = URL.createObjectURL(svgBlob);
+                img.src = url;
+                
+                if (transform) {
+                    this.flowchartGroup.setAttribute('transform', transform);
+                }
+                
+                if (controls) {
+                    controls.style.display = originalDisplay;
+                }
+            }
+
+            exportPDF() {
+                
+                // Temporarily hide the zoom controls
+                const controls = document.querySelector('.controls');
+                const originalDisplay = controls ? controls.style.display : '';
+                if (controls) {
+                    controls.style.display = 'none';
+                }
+                
+                // Get the current transform values
+                const transform = this.flowchartGroup.getAttribute('transform');
+                
+                // Temporarily remove transform for export
+                this.flowchartGroup.removeAttribute('transform');
+                
+                // Get bounding box of all elements
+                let bbox;
+                try {
+                    bbox = this.flowchartGroup.getBBox();
+                } catch (e) {
+                    bbox = { x: 0, y: 0, width: 800, height: 600 };
+                }
+                
+                // Create a new SVG with the flowchart content
+                const exportSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                exportSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                
+                // Copy the defs
+                const defs = this.svg.querySelector('defs');
+                if (defs) {
+                    exportSvg.appendChild(defs.cloneNode(true));
+                }
+                
+                // Clone the flowchart group
+                const flowchartClone = this.flowchartGroup.cloneNode(true);
+                exportSvg.appendChild(flowchartClone);
+                
+                // Set SVG dimensions with padding
+                const padding = 50;
+                exportSvg.setAttribute('viewBox', `${bbox.x - padding} ${bbox.y - padding} ${bbox.width + 2*padding} ${bbox.height + 2*padding}`);
+                exportSvg.setAttribute('width', bbox.width + 2*padding);
+                exportSvg.setAttribute('height', bbox.height + 2*padding);
+                
+                // Convert to canvas first, then to PDF
+                const svgData = new XMLSerializer().serializeToString(exportSvg);
+                console.log('SVG data length:', svgData.length);
+                console.log('SVG data preview:', svgData.substring(0, 500));
+                
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+
+                // Set canvas size
+                canvas.width = bbox.width + 2*padding;
+                canvas.height = bbox.height + 2*padding;
+
+                img.onload = () => {
+                    console.log('Image loaded, creating PDF...');
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Create PDF using jsPDF
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+                        unit: 'px',
+                        format: [canvas.width, canvas.height]
+                    });
+                    
+                    // Add the image to PDF
+                    const imgData = canvas.toDataURL('image/png');
+                    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+                    
+                    // Save the PDF
+                    pdf.save('flowchart.pdf');
+                    console.log('PDF download initiated');
+                };
+
+                img.onerror = (e) => {
+                    console.error('Error loading image for PDF:', e);
+                };
+
+                const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+                const url = URL.createObjectURL(svgBlob);
+                img.src = url;
+                
+                // Restore transform
+                if (transform) {
+                    this.flowchartGroup.setAttribute('transform', transform);
+                }
+                
+                // Restore zoom controls visibility
+                if (controls) {
+                    controls.style.display = originalDisplay;
+                }
+            }
+
+            exportPNGCanvas() {
+                console.log('Exporting PNG using html2canvas...');
+                
+                // Temporarily hide the zoom controls
+                const controls = document.querySelector('.controls');
+                const originalDisplay = controls ? controls.style.display : '';
+                if (controls) {
+                    controls.style.display = 'none';
+                }
+                
+                // Get the flowchart panel container
+                const flowchartPanel = document.querySelector('.flowchart-content');
+                if (!flowchartPanel) {
+                    console.error('Flowchart panel not found');
+                    if (controls) {
+                        controls.style.display = originalDisplay;
+                    }
+                    return;
+                }
+                
+                // Use html2canvas to capture the flowchart panel
+                html2canvas(flowchartPanel, {
+                    backgroundColor: 'white',
+                    scale: 2, // Higher quality
+                    useCORS: true,
+                    allowTaint: true,
+                    logging: true,
+                    width: flowchartPanel.offsetWidth,
+                    height: flowchartPanel.offsetHeight
+                }).then(canvas => {
+                    console.log('Canvas created, downloading...');
+                    
+                    const link = document.createElement('a');
+                    link.download = 'flowchart.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    console.log('PNG download initiated');
+                }).catch(error => {
+                    console.error('Error creating canvas:', error);
+                    // Fallback to SVG export method
+                    console.log('Falling back to SVG export method...');
+                    this.exportPNG();
+                }).finally(() => {
+                    // Restore zoom controls visibility
+                    if (controls) {
+                        controls.style.display = originalDisplay;
+                    }
+                });
+            }
+
+            exportPDFCanvas() {
+                console.log('Exporting PDF using html2canvas...');
+                
+                // Temporarily hide the zoom controls
+                const controls = document.querySelector('.controls');
+                const originalDisplay = controls ? controls.style.display : '';
+                if (controls) {
+                    controls.style.display = 'none';
+                }
+                
+                // Get the flowchart panel container
+                const flowchartPanel = document.querySelector('.flowchart-content');
+                if (!flowchartPanel) {
+                    console.error('Flowchart panel not found');
+                    if (controls) {
+                        controls.style.display = originalDisplay;
+                    }
+                    return;
+                }
+                
+                // Use html2canvas to capture the flowchart panel
+                html2canvas(flowchartPanel, {
+                    backgroundColor: 'white',
+                    scale: 2, // Higher quality
+                    useCORS: true,
+                    allowTaint: true,
+                    logging: true,
+                    width: flowchartPanel.offsetWidth,
+                    height: flowchartPanel.offsetHeight
+                }).then(canvas => {
+                    console.log('Canvas created, creating PDF...');
+                    
+                    // Create PDF using jsPDF
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+                        unit: 'px',
+                        format: [canvas.width, canvas.height]
+                    });
+                    
+                    // Add the image to PDF
+                    const imgData = canvas.toDataURL('image/png');
+                    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+                    
+                    // Save the PDF
+                    pdf.save('flowchart.pdf');
+                    console.log('PDF download initiated');
+                }).catch(error => {
+                    console.error('Error creating canvas for PDF:', error);
+                    // Fallback to SVG export method
+                    console.log('Falling back to SVG export method...');
+                    this.exportPDF();
+                }).finally(() => {
+                    // Restore zoom controls visibility
+                    if (controls) {
+                        controls.style.display = originalDisplay;
+                    }
+                });
+            }
+
+            exportSVG() {
+                console.log('Exporting SVG...');
+                
+                // Get the current transform values
+                const transform = this.flowchartGroup.getAttribute('transform');
+                
+                // Temporarily remove transform for export
+                this.flowchartGroup.removeAttribute('transform');
+                
+                // Get bounding box of all elements
+                let bbox;
+                try {
+                    bbox = this.flowchartGroup.getBBox();
+                } catch (e) {
+                    bbox = { x: 0, y: 0, width: 800, height: 600 };
+                }
+                
+                // Create a new SVG with the flowchart content
+                const exportSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                exportSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                
+                // Copy the defs
+                const defs = this.svg.querySelector('defs');
+                if (defs) {
+                    exportSvg.appendChild(defs.cloneNode(true));
+                }
+                
+                // Clone the flowchart group
+                const flowchartClone = this.flowchartGroup.cloneNode(true);
+                exportSvg.appendChild(flowchartClone);
+                
+                // Set SVG dimensions with padding
+                const padding = 50;
+                exportSvg.setAttribute('viewBox', `${bbox.x - padding} ${bbox.y - padding} ${bbox.width + 2*padding} ${bbox.height + 2*padding}`);
+                exportSvg.setAttribute('width', bbox.width + 2*padding);
+                exportSvg.setAttribute('height', bbox.height + 2*padding);
+                
+                // Convert to string and download
+                const svgData = new XMLSerializer().serializeToString(exportSvg);
+                const blob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.download = 'flowchart.svg';
+                link.href = url;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                console.log('SVG download initiated');
+                
+                // Restore transform
+                if (transform) {
+                    this.flowchartGroup.setAttribute('transform', transform);
+                }
+            }
+        }
+
+        // Global variables and functions
+        let flowchartBuilder;
+
+        // Global functions - available immediately
+        function generateFlowchart() {
+            if (!flowchartBuilder) {
+                flowchartBuilder = new FlowchartBuilder();
+            } else {
+                flowchartBuilder.generateFlowchart();
+            }
+        }
+
+        function zoomIn() {
+            if (flowchartBuilder) {
+                flowchartBuilder.scale *= 1.2;
+                flowchartBuilder.scale = Math.min(5, flowchartBuilder.scale);
+                flowchartBuilder.updateTransform();
+            }
+        }
+
+        function zoomOut() {
+            if (flowchartBuilder) {
+                flowchartBuilder.scale *= 0.8;
+                flowchartBuilder.scale = Math.max(0.1, flowchartBuilder.scale);
+                flowchartBuilder.updateTransform();
+            }
+        }
+
+        function resetView() {
+            if (flowchartBuilder) {
+                flowchartBuilder.scale = 1;
+                flowchartBuilder.translateX = 0;
+                flowchartBuilder.translateY = 0;
+                flowchartBuilder.updateTransform();
+            }
+        }
+
+        function exportPNG() {
+            if (flowchartBuilder) {
+                flowchartBuilder.exportPNG();
+            }
+        }
+
+        function exportPDF() {
+            if (flowchartBuilder) {
+                flowchartBuilder.exportPDFCanvas();
+            }
+        }
+
+        // Fallback export using html2canvas
+        function exportPNGCanvas() {
+            if (flowchartBuilder) {
+                flowchartBuilder.exportPNGCanvas();
+            }
+        }
+
+        function exportSVG() {
+            if (flowchartBuilder) {
+                flowchartBuilder.exportSVG();
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing flowchart builder...');
+            flowchartBuilder = new FlowchartBuilder();
+            console.log('Flowchart builder initialized');
+
+            // Add live updates
+            const configTextarea = document.getElementById('configText');
+            let updateTimeout;
+            
+            configTextarea.addEventListener('input', function() {
+                // Clear previous timeout
+                clearTimeout(updateTimeout);
+                
+                // Set new timeout for live update (debounced)
+                updateTimeout = setTimeout(() => {
+                    console.log('Live update triggered');
+                    if (flowchartBuilder) {
+                        flowchartBuilder.generateFlowchart();
+                    }
+                }, 500); // 500ms delay
+            });
+
+            // Also update on paste
+            configTextarea.addEventListener('paste', function() {
+                setTimeout(() => {
+                    console.log('Paste update triggered');
+                    if (flowchartBuilder) {
+                        flowchartBuilder.generateFlowchart();
+                    }
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
