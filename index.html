@@ -28,7 +28,7 @@
         }
 
         .config-panel {
-            width: 400px;
+            width: 450px;
             background: #2d2d2d;
             border-radius: 12px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
@@ -51,6 +51,149 @@
             padding: 20px;
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .config-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #555;
+        }
+
+        .config-tab {
+            flex: 1;
+            padding: 10px;
+            background: #333;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .config-tab.active {
+            background: #404040;
+            color: white;
+        }
+
+        .config-tab:hover {
+            background: #444;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        .style-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            border: 1px solid #555;
+        }
+
+        .style-section h4 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .style-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .style-label {
+            min-width: 80px;
+            color: #ccc;
+            font-size: 12px;
+        }
+
+        .style-input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 12px;
+        }
+
+        .style-input:focus {
+            border-color: #666;
+            outline: none;
+        }
+
+        .color-picker {
+            width: 40px;
+            height: 30px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .font-select {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #1a1a1a;
+            color: white;
+            font-size: 12px;
+        }
+
+        .connection-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            margin: 4px 0;
+            background: #444;
+            border-radius: 4px;
+            border: 1px solid #555;
+        }
+
+        .connection-info {
+            flex: 1;
+            font-size: 11px;
+            color: #ccc;
+        }
+
+        .connection-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .connection-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 3px;
+            background: #666;
+            color: white;
+            cursor: pointer;
+            font-size: 10px;
+            transition: background 0.2s ease;
+        }
+
+        .connection-btn:hover {
+            background: #777;
+        }
+
+        .connection-btn.delete {
+            background: #cc4444;
+        }
+
+        .connection-btn.delete:hover {
+            background: #dd5555;
         }
 
         .config-textarea {
@@ -76,6 +219,12 @@
             margin-top: 15px;
             display: flex;
             gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .config-buttons .btn {
+            flex: 1;
+            min-width: 120px;
         }
 
         .btn {
@@ -85,7 +234,6 @@
             cursor: pointer;
             font-weight: 500;
             transition: all 0.3s ease;
-            flex: 1;
         }
 
         .btn-primary {
@@ -175,33 +323,37 @@
         .node {
             cursor: move;
             user-select: none;
+            transition: filter 0.2s ease, opacity 0.2s ease;
         }
 
-        .node-rect {
-            stroke: #666;
-            stroke-width: 2;
-            rx: 8;
-            transition: all 0.3s ease;
-        }
-
-        .node-rect:hover {
-            stroke-width: 3;
+        .node:hover {
             opacity: 0.8;
         }
 
+        .node.selected {
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+        }
+
+        .node.dragging {
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
+            opacity: 0.9;
+        }
+
+        .node-shape {
+            transition: stroke-width 0.2s ease;
+        }
+
+        .node-shape:hover {
+            stroke-width: 3;
+        }
+
         .node-text {
-            fill: white;
-            font-family: 'Segoe UI', sans-serif;
-            font-size: 14px;
-            font-weight: 500;
             text-anchor: middle;
             dominant-baseline: middle;
             pointer-events: none;
         }
 
         .connection {
-            stroke: #888;
-            stroke-width: 2;
             fill: none;
             marker-end: url(#arrowhead);
         }
@@ -238,7 +390,15 @@
                 Flowchart Configuration
             </div>
             <div class="config-content">
-                <textarea class="config-textarea" id="configText" placeholder="Enter your flowchart configuration here...">Start: Blue
+                <div class="config-tabs">
+                    <button class="config-tab active" onclick="switchTab('text')">Text Config</button>
+                    <button class="config-tab" onclick="switchTab('style')">Visual Style</button>
+                    <button class="config-tab" onclick="switchTab('export')">Export/Import</button>
+                </div>
+
+                <!-- Text Configuration Tab -->
+                <div id="text-tab" class="tab-content active">
+                    <textarea class="config-textarea" id="configText" placeholder="Enter your flowchart configuration here...">Start: Blue
   Process Data
   Is Valid?
     End Process: Green
@@ -247,18 +407,15 @@
 # Just type node names to create blocks!
 # Indent with spaces to create connections
 # Add colors with : ColorName or : #hexcode</textarea>
-                <div class="config-buttons">
-                    <button class="btn btn-primary" onclick="generateFlowchart()">Reset Positions</button>
-                    <button class="btn btn-secondary" onclick="exportPNGCanvas()">Export PNG</button>
-                    <button class="btn btn-secondary" onclick="exportPDF()">Export PDF</button>
-                    <button class="btn btn-secondary" onclick="exportSVG()" style="display: none;">Export SVG</button>
-                </div>
-                <div style="margin-top: 10px; font-size: 12px; color: #888; text-align: center;">
-                    Live updates enabled - changes appear automatically!
-                </div>
-                <div class="example-config">
-                    <h4>Super Simple Format:</h4>
-                    <pre>Start: Blue
+                    <div class="config-buttons">
+                        <button class="btn btn-primary" onclick="resetPositions()">Reset Positions</button>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #888; text-align: center;">
+                        Live updates enabled - changes appear automatically!
+                    </div>
+                    <div class="example-config">
+                        <h4>Super Simple Format:</h4>
+                        <pre>Start: Blue
   Process Data
   Decision?
     End: Green
@@ -267,6 +424,162 @@
 # Just type node names!
 # Indent with spaces for connections
 # Add colors with : ColorName or : #ff0000</pre>
+                    </div>
+                </div>
+
+                <!-- Visual Style Tab -->
+                <div id="style-tab" class="tab-content">
+                    <div class="style-section">
+                        <h4>Add New Node</h4>
+                        <div class="style-row">
+                            <label class="style-label">Node Name:</label>
+                            <input type="text" class="style-input" id="newNodeName" placeholder="Enter node name">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Shape:</label>
+                            <select class="font-select" id="newNodeShape">
+                                <option value="rectangle">Rectangle</option>
+                                <option value="circle">Circle</option>
+                                <option value="hexagon">Hexagon</option>
+                                <option value="diamond">Diamond</option>
+                                <option value="ellipse">Ellipse</option>
+                            </select>
+                        </div>
+                        <div class="config-buttons">
+                            <button class="btn btn-primary" onclick="addNewNode()">Add Node</button>
+                        </div>
+                    </div>
+
+                    <div class="style-section" id="selectedNodeSection" style="display: none;">
+                        <h4>Selected Node: <span id="selectedNodeName">None</span></h4>
+                        <div class="style-row">
+                            <label class="style-label">Node Name:</label>
+                            <input type="text" class="style-input" id="selectedNodeNameInput" onchange="updateSelectedNodeName()">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Shape:</label>
+                            <select class="font-select" id="selectedNodeShape" onchange="updateSelectedNodeShape()">
+                                <option value="rectangle">Rectangle</option>
+                                <option value="circle">Circle</option>
+                                <option value="hexagon">Hexagon</option>
+                                <option value="diamond">Diamond</option>
+                                <option value="ellipse">Ellipse</option>
+                            </select>
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Quick Shapes:</label>
+                            <div style="display: flex; gap: 4px; flex: 1;">
+                                <button class="connection-btn" onclick="setNodeShape('rectangle')" title="Rectangle">□</button>
+                                <button class="connection-btn" onclick="setNodeShape('circle')" title="Circle">○</button>
+                                <button class="connection-btn" onclick="setNodeShape('diamond')" title="Diamond">◇</button>
+                                <button class="connection-btn" onclick="setNodeShape('hexagon')" title="Hexagon">⬡</button>
+                                <button class="connection-btn" onclick="setNodeShape('ellipse')" title="Ellipse">○</button>
+                            </div>
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Background:</label>
+                            <input type="color" class="color-picker" id="selectedNodeBgColor" onchange="updateSelectedNodeStyle()">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Border:</label>
+                            <input type="color" class="color-picker" id="selectedNodeBorderColor" onchange="updateSelectedNodeStyle()">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Border Width:</label>
+                            <input type="number" class="style-input" id="selectedNodeBorderWidth" min="0" max="10" onchange="updateSelectedNodeStyle()">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Text Color:</label>
+                            <input type="color" class="color-picker" id="selectedNodeTextColor" onchange="updateSelectedNodeStyle()">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Font Size:</label>
+                            <input type="number" class="style-input" id="selectedNodeFontSize" min="8" max="24" onchange="updateSelectedNodeStyle()">
+                        </div>
+                        <div class="config-buttons">
+                            <button class="btn btn-secondary" onclick="deleteSelectedNode()">Delete Node</button>
+                        </div>
+                    </div>
+
+                    <div class="style-section">
+                        <h4>Add Connection</h4>
+                        <div class="style-row">
+                            <label class="style-label">From:</label>
+                            <select class="font-select" id="connectionFrom">
+                                <option value="">Select source node</option>
+                            </select>
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">To:</label>
+                            <select class="font-select" id="connectionTo">
+                                <option value="">Select target node</option>
+                            </select>
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Label:</label>
+                            <input type="text" class="style-input" id="connectionLabel" placeholder="Optional label">
+                        </div>
+                        <div class="config-buttons">
+                            <button class="btn btn-primary" onclick="addConnection()">Add Connection</button>
+                        </div>
+                    </div>
+
+                    <div class="style-section" id="connectionsListSection">
+                        <h4>Existing Connections</h4>
+                        <div id="connectionsList" style="max-height: 200px; overflow-y: auto;">
+                            <!-- Connections will be listed here -->
+                        </div>
+                    </div>
+
+                    <div class="style-section">
+                        <h4>Global Connection Lines</h4>
+                        <div class="style-row">
+                            <label class="style-label">Line Color:</label>
+                            <input type="color" class="color-picker" id="connectionColor" value="#888888" onchange="updateConnectionStyle()">
+                        </div>
+                        <div class="style-row">
+                            <label class="style-label">Line Width:</label>
+                            <input type="number" class="style-input" id="connectionWidth" value="2" min="1" max="8" onchange="updateConnectionStyle()">
+                        </div>
+                    </div>
+
+                    <div class="config-buttons">
+                        <button class="btn btn-primary" onclick="applyStylesToAll()">Apply to All Nodes</button>
+                        <button class="btn btn-secondary" onclick="resetStyles()">Reset to Default</button>
+                    </div>
+                </div>
+
+                <!-- Export/Import Tab -->
+                <div id="export-tab" class="tab-content">
+                    <div class="style-section">
+                        <h4>Export Flowchart</h4>
+                        <div class="config-buttons">
+                            <button class="btn btn-primary" onclick="exportPNGCanvas()">Export PNG</button>
+                            <button class="btn btn-primary" onclick="exportPDF()">Export PDF</button>
+                            <button class="btn btn-primary" onclick="exportSVG()">Export SVG</button>
+                        </div>
+                    </div>
+
+                    <div class="style-section">
+                        <h4>Save/Load Project</h4>
+                        <div class="config-buttons">
+                            <button class="btn btn-primary" onclick="exportProject()">Save Project</button>
+                            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Load Project</button>
+                            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importProject(event)">
+                        </div>
+                        <div style="margin-top: 10px; font-size: 11px; color: #888;">
+                            Save your complete flowchart with all styling and positions as a JSON file that can be reloaded later.
+                        </div>
+                    </div>
+
+                    <div class="style-section">
+                        <h4>Quick Actions</h4>
+                        <div class="config-buttons">
+                            <button class="btn btn-secondary" onclick="clearFlowchart()">Clear All</button>
+                            <button class="btn btn-secondary" onclick="resetPositions()">Reset Positions</button>
+                            <button class="btn btn-secondary" onclick="clearSavedData()">Clear Saved Data</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -310,13 +623,43 @@
                 this.isDragging = false;
                 this.dragStart = { x: 0, y: 0 };
                 this.nodePositions = new Map();
+                this.selectedNode = null;
+                
+                // Default styling
+                this.defaultStyles = {
+                    nodeBgColor: '#4facfe',
+                    nodeBorderColor: '#666666',
+                    nodeBorderWidth: 2,
+                    nodeCornerRadius: 8,
+                    textColor: '#ffffff',
+                    fontFamily: 'Segoe UI',
+                    fontSize: 14,
+                    fontWeight: 'normal',
+                    connectionColor: '#888888',
+                    connectionWidth: 2,
+                    shape: 'rectangle'
+                };
+                
+                this.currentStyles = { ...this.defaultStyles };
                 
                 this.flowchartGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                 this.flowchartGroup.setAttribute('id', 'flowchartGroup');
                 this.svg.appendChild(this.flowchartGroup);
                 
                 this.setupEventListeners();
-                this.generateFlowchart();
+                
+                // Check auto-save availability
+                if (!this.isAutoSaveAvailable()) {
+                    this.showAutoSaveUnavailable();
+                }
+                
+                // Try to load from cookies first
+                const loadedFromCookies = this.loadFromCookies();
+                
+                // Only generate default flowchart if no saved data was loaded
+                if (!loadedFromCookies) {
+                    this.generateFlowchart();
+                }
             }
 
             setupEventListeners() {
@@ -324,6 +667,12 @@
                     if (e.target === this.svg) {
                         this.isDragging = true;
                         this.dragStart = { x: e.clientX - this.translateX, y: e.clientY - this.translateY };
+                    }
+                });
+
+                this.svg.addEventListener('click', (e) => {
+                    if (e.target === this.svg) {
+                        this.deselectNode();
                     }
                 });
 
@@ -336,7 +685,11 @@
                 });
 
                 document.addEventListener('mouseup', () => {
-                    this.isDragging = false;
+                    if (this.isDragging) {
+                        this.isDragging = false;
+                        // Auto-save view state after panning
+                        this.triggerViewAutoSave();
+                    }
                 });
 
                 this.svg.addEventListener('wheel', (e) => {
@@ -353,6 +706,9 @@
                     this.translateY = mouseY - (mouseY - this.translateY) * scaleFactor;
                     
                     this.updateTransform();
+                    
+                    // Auto-save view state with longer delay for zoom/pan
+                    this.triggerViewAutoSave();
                 });
             }
 
@@ -377,7 +733,7 @@
                     const spacesPerLevel = 2;
                     const level = Math.floor(indentLevel / spacesPerLevel);
 
-                    let nodeName, nodeColor = '#4facfe';
+                    let nodeName, nodeColor = '#4facfe', nodeShape = 'rectangle';
                     
                     if (trimmedLine.includes(':')) {
                         const parts = trimmedLine.split(':');
@@ -395,7 +751,16 @@
                         nodeName = trimmedLine;
                     }
 
-                    nodes.set(nodeName, { text: nodeName, color: nodeColor });
+                    nodes.set(nodeName, { 
+                        text: nodeName, 
+                        color: nodeColor, 
+                        shape: nodeShape,
+                        bgColor: nodeColor,
+                        borderColor: '#666666',
+                        borderWidth: 2,
+                        textColor: '#ffffff',
+                        fontSize: 14
+                    });
 
                     if (level > 0 && nodeStack.length >= level) {
                         const parentNode = nodeStack[level - 1];
@@ -445,10 +810,28 @@
                 
                 const { nodes, connections } = this.parseConfig(configText);
                 
+                // Preserve existing positions for nodes that still exist
+                const preservedPositions = new Map();
+                this.nodePositions.forEach((pos, nodeName) => {
+                    if (nodes.has(nodeName)) {
+                        preservedPositions.set(nodeName, pos);
+                    }
+                });
+                
                 this.nodes = nodes;
                 this.connections = connections;
+                this.nodePositions = preservedPositions;
                 
                 this.renderFlowchart();
+            }
+
+            // Reset positions to default grid layout
+            resetPositions() {
+                if (confirm('Are you sure you want to reset all node positions to the default grid layout?')) {
+                    this.nodePositions.clear();
+                    this.renderFlowchart();
+                    this.triggerAutoSave();
+                }
             }
 
             renderFlowchart() {
@@ -473,32 +856,36 @@
                     const x = col * spacing + 100;
                     const y = row * spacing + 100;
 
-                    this.nodePositions.set(nodeName, { x, y });
+                    // Only set position if not already set (preserve manual positioning)
+                    if (!this.nodePositions.has(nodeName)) {
+                        this.nodePositions.set(nodeName, { x, y });
+                    }
 
                     const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
                     nodeGroup.setAttribute('class', 'node');
                     nodeGroup.setAttribute('data-node', nodeName);
 
-                    const nodeRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                    nodeRect.setAttribute('class', 'node-rect');
-                    nodeRect.setAttribute('x', x - nodeWidth/2);
-                    nodeRect.setAttribute('y', y - nodeHeight/2);
-                    nodeRect.setAttribute('width', nodeWidth);
-                    nodeRect.setAttribute('height', nodeHeight);
-                    
                     const nodeData = this.nodes.get(nodeName);
-                    nodeRect.setAttribute('fill', nodeData.color);
+                    const pos = this.nodePositions.get(nodeName);
+
+                    // Create shape based on node data
+                    const shapeElement = this.createNodeShape(nodeData, pos, nodeWidth, nodeHeight);
+                    nodeGroup.appendChild(shapeElement);
 
                     const nodeText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                     nodeText.setAttribute('class', 'node-text');
-                    nodeText.setAttribute('x', x);
-                    nodeText.setAttribute('y', y);
+                    nodeText.setAttribute('x', pos.x);
+                    nodeText.setAttribute('y', pos.y);
+                    nodeText.setAttribute('fill', nodeData.textColor || this.currentStyles.textColor);
+                    nodeText.setAttribute('font-family', this.currentStyles.fontFamily);
+                    nodeText.setAttribute('font-size', nodeData.fontSize || this.currentStyles.fontSize);
+                    nodeText.setAttribute('font-weight', this.currentStyles.fontWeight);
                     nodeText.textContent = nodeData.text;
 
-                    nodeGroup.appendChild(nodeRect);
                     nodeGroup.appendChild(nodeText);
 
                     this.makeNodeDraggable(nodeGroup, nodeName);
+                    this.makeNodeSelectable(nodeGroup, nodeName);
 
                     this.flowchartGroup.appendChild(nodeGroup);
                 });
@@ -511,63 +898,139 @@
                         this.drawConnection(fromPos, toPos, conn.label);
                     }
                 });
+
+                // Update connection UI
+                this.updateConnectionUI();
             }
 
             makeNodeDraggable(nodeGroup, nodeName) {
                 let isDragging = false;
-                let startPos = { x: 0, y: 0 };
+                let startMousePos = { x: 0, y: 0 };
+                let startNodePos = { x: 0, y: 0 };
 
                 nodeGroup.addEventListener('mousedown', (e) => {
                     e.stopPropagation();
+                    e.preventDefault();
+                    
                     isDragging = true;
-                    const svgRect = this.svg.getBoundingClientRect();
-                    startPos = {
-                        x: e.clientX - svgRect.left,
-                        y: e.clientY - svgRect.top
+                    
+                    // Get mouse position in screen coordinates
+                    startMousePos = {
+                        x: e.clientX,
+                        y: e.clientY
                     };
+                    
+                    // Store initial node position
+                    startNodePos = { ...this.nodePositions.get(nodeName) };
+                    
+                    // Add dragging class for visual feedback
+                    nodeGroup.style.cursor = 'grabbing';
+                    nodeGroup.classList.add('dragging');
+                    
+                    // Select the node when starting to drag
+                    this.selectNode(nodeName);
                 });
 
-                document.addEventListener('mousemove', (e) => {
-                    if (isDragging) {
-                        const svgRect = this.svg.getBoundingClientRect();
-                        const currentPos = {
-                            x: e.clientX - svgRect.left,
-                            y: e.clientY - svgRect.top
-                        };
+                const handleMouseMove = (e) => {
+                    if (!isDragging) return;
+                    
+                    e.preventDefault();
+                    
+                    // Calculate mouse movement in screen coordinates
+                    const deltaX = e.clientX - startMousePos.x;
+                    const deltaY = e.clientY - startMousePos.y;
+                    
+                    // Convert screen movement to SVG coordinates (no scaling needed here)
+                    const svgDeltaX = deltaX;
+                    const svgDeltaY = deltaY;
+                    
+                    // Calculate new position
+                    const newX = startNodePos.x + svgDeltaX;
+                    const newY = startNodePos.y + svgDeltaY;
+                    
+                    // Update position
+                    this.nodePositions.set(nodeName, { x: newX, y: newY });
+                    
+                    // Update visual position immediately
+                    this.updateNodePosition(nodeGroup, nodeName, newX, newY);
+                    
+                    // Update connections in real-time during drag
+                    this.updateConnections();
+                };
 
-                        const deltaX = (currentPos.x - startPos.x) / this.scale;
-                        const deltaY = (currentPos.y - startPos.y) / this.scale;
+                const handleMouseUp = (e) => {
+                    if (!isDragging) return;
+                    
+                    isDragging = false;
+                    nodeGroup.style.cursor = 'move';
+                    nodeGroup.classList.remove('dragging');
+                    
+                    // Final connection update
+                    this.updateConnections();
+                    
+                    // Auto-save after drag
+                    this.triggerAutoSave();
+                    
+                    // Show position saved indicator
+                    this.showPositionSavedIndicator();
+                };
 
-                        const nodePos = this.nodePositions.get(nodeName);
-                        const newX = nodePos.x + deltaX;
-                        const newY = nodePos.y + deltaY;
+                // Add event listeners
+                document.addEventListener('mousemove', handleMouseMove, { passive: false });
+                document.addEventListener('mouseup', handleMouseUp);
+                
+                // Store cleanup function
+                nodeGroup._cleanupDrag = () => {
+                    document.removeEventListener('mousemove', handleMouseMove);
+                    document.removeEventListener('mouseup', handleMouseUp);
+                };
+            }
 
-                        this.nodePositions.set(nodeName, { x: newX, y: newY });
-
-                        // Update node position
-                        const nodeRect = nodeGroup.querySelector('.node-rect');
-                        const nodeText = nodeGroup.querySelector('.node-text');
-                        
-                        nodeRect.setAttribute('x', newX - 60);
-                        nodeRect.setAttribute('y', newY - 30);
-                        nodeText.setAttribute('x', newX);
-                        nodeText.setAttribute('y', newY);
-
-                        startPos = currentPos;
+            // Helper method to update node visual position
+            updateNodePosition(nodeGroup, nodeName, x, y) {
+                const nodeData = this.nodes.get(nodeName);
+                const shape = nodeData.shape || 'rectangle';
+                
+                // Update shape position based on type
+                const shapeElement = nodeGroup.querySelector('.node-shape');
+                if (shapeElement) {
+                    switch (shape) {
+                        case 'circle':
+                            shapeElement.setAttribute('cx', x);
+                            shapeElement.setAttribute('cy', y);
+                            break;
+                        case 'ellipse':
+                            shapeElement.setAttribute('cx', x);
+                            shapeElement.setAttribute('cy', y);
+                            break;
+                        case 'hexagon':
+                            const hexPoints = this.getHexagonPoints(x, y, 60, 30);
+                            shapeElement.setAttribute('points', hexPoints);
+                            break;
+                        case 'diamond':
+                            const diamondPoints = this.getDiamondPoints(x, y, 60, 30);
+                            shapeElement.setAttribute('points', diamondPoints);
+                            break;
+                        default: // rectangle
+                            shapeElement.setAttribute('x', x - 60);
+                            shapeElement.setAttribute('y', y - 30);
+                            break;
                     }
-                });
-
-                document.addEventListener('mouseup', () => {
-                    if (isDragging) {
-                        isDragging = false;
-                        this.updateConnections();
-                    }
-                });
+                }
+                
+                // Update text position
+                const textElement = nodeGroup.querySelector('.node-text');
+                if (textElement) {
+                    textElement.setAttribute('x', x);
+                    textElement.setAttribute('y', y);
+                }
             }
 
             drawConnection(fromPos, toPos, label) {
                 const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 line.setAttribute('class', 'connection');
+                line.setAttribute('stroke', this.currentStyles.connectionColor);
+                line.setAttribute('stroke-width', this.currentStyles.connectionWidth);
 
                 const dx = toPos.x - fromPos.x;
                 const dy = toPos.y - fromPos.y;
@@ -606,9 +1069,11 @@
             }
 
             updateConnections() {
+                // Remove existing connections
                 const connections = this.flowchartGroup.querySelectorAll('.connection');
                 connections.forEach(conn => conn.remove());
 
+                // Redraw all connections
                 this.connections.forEach(conn => {
                     const fromPos = this.nodePositions.get(conn.from);
                     const toPos = this.nodePositions.get(conn.to);
@@ -953,6 +1418,891 @@
                     this.flowchartGroup.setAttribute('transform', transform);
                 }
             }
+
+            // Export complete project data as JSON
+            exportProject() {
+                const projectData = {
+                    version: '1.0',
+                    timestamp: new Date().toISOString(),
+                    config: document.getElementById('configText').value,
+                    styles: this.currentStyles,
+                    nodes: Object.fromEntries(this.nodes),
+                    nodePositions: Object.fromEntries(this.nodePositions),
+                    connections: this.connections,
+                    selectedNode: this.selectedNode,
+                    viewState: {
+                        scale: this.scale,
+                        translateX: this.translateX,
+                        translateY: this.translateY
+                    }
+                };
+                
+                const jsonData = JSON.stringify(projectData, null, 2);
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.download = 'flowchart-project.json';
+                link.href = url;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                console.log('Project exported successfully');
+            }
+
+            // Import project data from JSON
+            importProject(jsonData) {
+                try {
+                    const projectData = JSON.parse(jsonData);
+                    
+                    // Restore configuration
+                    if (projectData.config) {
+                        document.getElementById('configText').value = projectData.config;
+                    }
+                    
+                    // Restore styles
+                    if (projectData.styles) {
+                        this.currentStyles = { ...this.defaultStyles, ...projectData.styles };
+                        this.updateStyleInputs();
+                    }
+                    
+                    // Restore nodes with full properties
+                    if (projectData.nodes) {
+                        this.nodes = new Map(Object.entries(projectData.nodes));
+                    }
+                    
+                    // Restore connections
+                    if (projectData.connections) {
+                        this.connections = projectData.connections;
+                    }
+                    
+                    // Restore node positions
+                    if (projectData.nodePositions) {
+                        this.nodePositions = new Map(Object.entries(projectData.nodePositions));
+                    }
+                    
+                    // Restore selected node
+                    if (projectData.selectedNode) {
+                        this.selectedNode = projectData.selectedNode;
+                    }
+                    
+                    // Restore view state
+                    if (projectData.viewState) {
+                        this.scale = projectData.viewState.scale || 1;
+                        this.translateX = projectData.viewState.translateX || 0;
+                        this.translateY = projectData.viewState.translateY || 0;
+                        this.updateTransform();
+                    }
+                    
+                    // Regenerate flowchart
+                    this.renderFlowchart();
+                    this.updateSelectedNodeUI();
+                    
+                    console.log('Project imported successfully');
+                } catch (error) {
+                    console.error('Error importing project:', error);
+                    alert('Error importing project file. Please check the file format.');
+                }
+            }
+
+            // Update style input fields with current values
+            updateStyleInputs() {
+                // Only update elements that exist in the DOM
+                const styleElements = {
+                    'nodeBgColor': this.currentStyles.nodeBgColor,
+                    'nodeBorderColor': this.currentStyles.nodeBorderColor,
+                    'nodeBorderWidth': this.currentStyles.nodeBorderWidth,
+                    'nodeCornerRadius': this.currentStyles.nodeCornerRadius,
+                    'textColor': this.currentStyles.textColor,
+                    'fontFamily': this.currentStyles.fontFamily,
+                    'fontSize': this.currentStyles.fontSize,
+                    'fontWeight': this.currentStyles.fontWeight,
+                    'connectionColor': this.currentStyles.connectionColor,
+                    'connectionWidth': this.currentStyles.connectionWidth
+                };
+                
+                Object.entries(styleElements).forEach(([id, value]) => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.value = value;
+                    }
+                });
+            }
+
+            // Update node styling
+            updateNodeStyle() {
+                this.currentStyles.nodeBgColor = document.getElementById('nodeBgColor').value;
+                this.currentStyles.nodeBorderColor = document.getElementById('nodeBorderColor').value;
+                this.currentStyles.nodeBorderWidth = parseInt(document.getElementById('nodeBorderWidth').value);
+                this.currentStyles.nodeCornerRadius = parseInt(document.getElementById('nodeCornerRadius').value);
+                this.currentStyles.textColor = document.getElementById('textColor').value;
+                this.currentStyles.fontFamily = document.getElementById('fontFamily').value;
+                this.currentStyles.fontSize = parseInt(document.getElementById('fontSize').value);
+                this.currentStyles.fontWeight = document.getElementById('fontWeight').value;
+                
+                this.renderFlowchart();
+            }
+
+            // Update connection styling
+            updateConnectionStyle() {
+                this.currentStyles.connectionColor = document.getElementById('connectionColor').value;
+                this.currentStyles.connectionWidth = parseInt(document.getElementById('connectionWidth').value);
+                
+                this.updateConnections();
+                this.triggerAutoSave();
+            }
+
+            // Apply current styles to all nodes
+            applyStylesToAll() {
+                this.renderFlowchart();
+                this.triggerAutoSave();
+            }
+
+            // Reset styles to default
+            resetStyles() {
+                this.currentStyles = { ...this.defaultStyles };
+                this.updateStyleInputs();
+                this.renderFlowchart();
+                this.triggerAutoSave();
+            }
+
+            // Clear the entire flowchart
+            clearFlowchart() {
+                if (confirm('Are you sure you want to clear the entire flowchart?')) {
+                    document.getElementById('configText').value = '';
+                    this.nodes.clear();
+                    this.connections = [];
+                    this.nodePositions.clear();
+                    this.selectedNode = null;
+                    this.updateSelectedNodeUI();
+                    this.renderFlowchart();
+                    this.triggerAutoSave();
+                }
+            }
+
+            // Create different node shapes
+            createNodeShape(nodeData, pos, width, height) {
+                const shape = nodeData.shape || 'rectangle';
+                const element = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                
+                let shapeElement;
+                
+                switch (shape) {
+                    case 'circle':
+                        shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        const radius = Math.min(width, height) / 2;
+                        shapeElement.setAttribute('cx', pos.x);
+                        shapeElement.setAttribute('cy', pos.y);
+                        shapeElement.setAttribute('r', radius);
+                        break;
+                        
+                    case 'ellipse':
+                        shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                        shapeElement.setAttribute('cx', pos.x);
+                        shapeElement.setAttribute('cy', pos.y);
+                        shapeElement.setAttribute('rx', width / 2);
+                        shapeElement.setAttribute('ry', height / 2);
+                        break;
+                        
+                    case 'hexagon':
+                        shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                        const hexPoints = this.getHexagonPoints(pos.x, pos.y, width / 2, height / 2);
+                        shapeElement.setAttribute('points', hexPoints);
+                        break;
+                        
+                    case 'diamond':
+                        shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                        const diamondPoints = this.getDiamondPoints(pos.x, pos.y, width / 2, height / 2);
+                        shapeElement.setAttribute('points', diamondPoints);
+                        break;
+                        
+                    default: // rectangle
+                        shapeElement = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                        shapeElement.setAttribute('x', pos.x - width/2);
+                        shapeElement.setAttribute('y', pos.y - height/2);
+                        shapeElement.setAttribute('width', width);
+                        shapeElement.setAttribute('height', height);
+                        shapeElement.setAttribute('rx', nodeData.cornerRadius || this.currentStyles.nodeCornerRadius);
+                        break;
+                }
+                
+                shapeElement.setAttribute('class', 'node-shape');
+                shapeElement.setAttribute('fill', nodeData.bgColor || nodeData.color || this.currentStyles.nodeBgColor);
+                shapeElement.setAttribute('stroke', nodeData.borderColor || this.currentStyles.nodeBorderColor);
+                shapeElement.setAttribute('stroke-width', nodeData.borderWidth || this.currentStyles.nodeBorderWidth);
+                
+                element.appendChild(shapeElement);
+                return element;
+            }
+
+            // Get hexagon points
+            getHexagonPoints(cx, cy, rx, ry) {
+                const points = [];
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * Math.PI) / 3;
+                    const x = cx + rx * Math.cos(angle);
+                    const y = cy + ry * Math.sin(angle);
+                    points.push(`${x},${y}`);
+                }
+                return points.join(' ');
+            }
+
+            // Get diamond points
+            getDiamondPoints(cx, cy, rx, ry) {
+                return `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
+            }
+
+            // Make node selectable
+            makeNodeSelectable(nodeGroup, nodeName) {
+                nodeGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.selectNode(nodeName);
+                });
+            }
+
+            // Select a node
+            selectNode(nodeName) {
+                // Remove previous selection
+                if (this.selectedNode) {
+                    const prevNode = this.flowchartGroup.querySelector(`[data-node="${this.selectedNode}"]`);
+                    if (prevNode) {
+                        prevNode.classList.remove('selected');
+                    }
+                }
+                
+                this.selectedNode = nodeName;
+                
+                // Add selection to current node
+                const currentNode = this.flowchartGroup.querySelector(`[data-node="${nodeName}"]`);
+                if (currentNode) {
+                    currentNode.classList.add('selected');
+                }
+                
+                this.updateSelectedNodeUI();
+            }
+
+            // Deselect current node
+            deselectNode() {
+                if (this.selectedNode) {
+                    const prevNode = this.flowchartGroup.querySelector(`[data-node="${this.selectedNode}"]`);
+                    if (prevNode) {
+                        prevNode.classList.remove('selected');
+                    }
+                }
+                
+                this.selectedNode = null;
+                this.updateSelectedNodeUI();
+            }
+
+            // Update selected node UI
+            updateSelectedNodeUI() {
+                const section = document.getElementById('selectedNodeSection');
+                const nameSpan = document.getElementById('selectedNodeName');
+                
+                if (this.selectedNode) {
+                    section.style.display = 'block';
+                    nameSpan.textContent = this.selectedNode;
+                    
+                    const nodeData = this.nodes.get(this.selectedNode);
+                    document.getElementById('selectedNodeNameInput').value = nodeData.text;
+                    document.getElementById('selectedNodeShape').value = nodeData.shape || 'rectangle';
+                    document.getElementById('selectedNodeBgColor').value = nodeData.bgColor || nodeData.color || '#4facfe';
+                    document.getElementById('selectedNodeBorderColor').value = nodeData.borderColor || '#666666';
+                    document.getElementById('selectedNodeBorderWidth').value = nodeData.borderWidth || 2;
+                    document.getElementById('selectedNodeTextColor').value = nodeData.textColor || '#ffffff';
+                    document.getElementById('selectedNodeFontSize').value = nodeData.fontSize || 14;
+                } else {
+                    section.style.display = 'none';
+                    nameSpan.textContent = 'None';
+                }
+            }
+
+            // Add new node
+            addNewNode() {
+                const name = document.getElementById('newNodeName').value.trim();
+                const shape = document.getElementById('newNodeShape').value;
+                
+                if (!name) {
+                    alert('Please enter a node name');
+                    return;
+                }
+                
+                if (this.nodes.has(name)) {
+                    alert('A node with this name already exists');
+                    return;
+                }
+                
+                // Add node to the map
+                this.nodes.set(name, {
+                    text: name,
+                    color: '#4facfe',
+                    shape: shape,
+                    bgColor: '#4facfe',
+                    borderColor: '#666666',
+                    borderWidth: 2,
+                    textColor: '#ffffff',
+                    fontSize: 14
+                });
+                
+                // Clear input
+                document.getElementById('newNodeName').value = '';
+                
+                // Re-render (this will automatically assign a position to the new node)
+                this.renderFlowchart();
+                
+                // Select the new node
+                this.selectNode(name);
+                
+                // Update connection UI
+                this.updateConnectionUI();
+                
+                // Auto-save
+                this.triggerAutoSave();
+            }
+
+            // Update selected node name
+            updateSelectedNodeName() {
+                if (!this.selectedNode) return;
+                
+                const newName = document.getElementById('selectedNodeNameInput').value.trim();
+                if (!newName) return;
+                
+                const nodeData = this.nodes.get(this.selectedNode);
+                nodeData.text = newName;
+                
+                // Update connections if name changed
+                if (newName !== this.selectedNode) {
+                    // Update connections
+                    this.connections.forEach(conn => {
+                        if (conn.from === this.selectedNode) {
+                            conn.from = newName;
+                        }
+                        if (conn.to === this.selectedNode) {
+                            conn.to = newName;
+                        }
+                    });
+                    
+                    // Update node positions
+                    const pos = this.nodePositions.get(this.selectedNode);
+                    this.nodePositions.delete(this.selectedNode);
+                    this.nodePositions.set(newName, pos);
+                    
+                    // Update nodes map
+                    this.nodes.delete(this.selectedNode);
+                    this.nodes.set(newName, nodeData);
+                    
+                    this.selectedNode = newName;
+                }
+                
+                this.renderFlowchart();
+                this.updateSelectedNodeUI();
+                this.triggerAutoSave();
+            }
+
+            // Update selected node shape
+            updateSelectedNodeShape() {
+                if (!this.selectedNode) return;
+                
+                const shape = document.getElementById('selectedNodeShape').value;
+                const nodeData = this.nodes.get(this.selectedNode);
+                nodeData.shape = shape;
+                
+                this.renderFlowchart();
+                this.selectNode(this.selectedNode); // Re-select to maintain selection
+                this.triggerAutoSave();
+            }
+
+            // Update selected node style
+            updateSelectedNodeStyle() {
+                if (!this.selectedNode) return;
+                
+                const nodeData = this.nodes.get(this.selectedNode);
+                nodeData.bgColor = document.getElementById('selectedNodeBgColor').value;
+                nodeData.borderColor = document.getElementById('selectedNodeBorderColor').value;
+                nodeData.borderWidth = parseInt(document.getElementById('selectedNodeBorderWidth').value);
+                nodeData.textColor = document.getElementById('selectedNodeTextColor').value;
+                nodeData.fontSize = parseInt(document.getElementById('selectedNodeFontSize').value);
+                
+                this.renderFlowchart();
+                this.selectNode(this.selectedNode); // Re-select to maintain selection
+                this.triggerAutoSave();
+            }
+
+            // Delete selected node
+            deleteSelectedNode() {
+                if (!this.selectedNode) return;
+                
+                if (confirm(`Are you sure you want to delete the node "${this.selectedNode}"?`)) {
+                    // Remove from nodes
+                    this.nodes.delete(this.selectedNode);
+                    
+                    // Remove from positions
+                    this.nodePositions.delete(this.selectedNode);
+                    
+                    // Remove connections
+                    this.connections = this.connections.filter(conn => 
+                        conn.from !== this.selectedNode && conn.to !== this.selectedNode
+                    );
+                    
+                    this.selectedNode = null;
+                    this.updateSelectedNodeUI();
+                    this.updateConnectionUI();
+                    this.renderFlowchart();
+                    this.triggerAutoSave();
+                }
+            }
+
+            // Update connection UI dropdowns
+            updateConnectionUI() {
+                const fromSelect = document.getElementById('connectionFrom');
+                const toSelect = document.getElementById('connectionTo');
+                
+                // Clear existing options
+                fromSelect.innerHTML = '<option value="">Select source node</option>';
+                toSelect.innerHTML = '<option value="">Select target node</option>';
+                
+                // Add node options
+                this.nodes.forEach((nodeData, nodeName) => {
+                    const option1 = document.createElement('option');
+                    option1.value = nodeName;
+                    option1.textContent = nodeName;
+                    fromSelect.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = nodeName;
+                    option2.textContent = nodeName;
+                    toSelect.appendChild(option2);
+                });
+                
+                // Update connections list
+                this.updateConnectionsList();
+            }
+
+            // Update connections list display
+            updateConnectionsList() {
+                const connectionsList = document.getElementById('connectionsList');
+                connectionsList.innerHTML = '';
+                
+                if (this.connections.length === 0) {
+                    connectionsList.innerHTML = '<div style="color: #888; font-size: 11px; text-align: center; padding: 10px;">No connections</div>';
+                    return;
+                }
+                
+                this.connections.forEach((conn, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'connection-item';
+                    
+                    const info = document.createElement('div');
+                    info.className = 'connection-info';
+                    info.textContent = `${conn.from} → ${conn.to}${conn.label ? ` (${conn.label})` : ''}`;
+                    
+                    const actions = document.createElement('div');
+                    actions.className = 'connection-actions';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'connection-btn delete';
+                    deleteBtn.textContent = 'Delete';
+                    deleteBtn.onclick = () => this.deleteConnection(index);
+                    
+                    actions.appendChild(deleteBtn);
+                    item.appendChild(info);
+                    item.appendChild(actions);
+                    connectionsList.appendChild(item);
+                });
+            }
+
+            // Add new connection
+            addConnection() {
+                const from = document.getElementById('connectionFrom').value;
+                const to = document.getElementById('connectionTo').value;
+                const label = document.getElementById('connectionLabel').value.trim();
+                
+                if (!from || !to) {
+                    alert('Please select both source and target nodes');
+                    return;
+                }
+                
+                if (from === to) {
+                    alert('Source and target nodes cannot be the same');
+                    return;
+                }
+                
+                // Check if connection already exists
+                const exists = this.connections.some(conn => 
+                    conn.from === from && conn.to === to
+                );
+                
+                if (exists) {
+                    alert('This connection already exists');
+                    return;
+                }
+                
+                // Add connection
+                this.connections.push({
+                    from: from,
+                    to: to,
+                    label: label
+                });
+                
+                // Clear form
+                document.getElementById('connectionFrom').value = '';
+                document.getElementById('connectionTo').value = '';
+                document.getElementById('connectionLabel').value = '';
+                
+                // Update UI and render
+                this.updateConnectionsList();
+                this.renderFlowchart();
+                this.triggerAutoSave();
+            }
+
+            // Delete connection
+            deleteConnection(index) {
+                if (confirm('Are you sure you want to delete this connection?')) {
+                    this.connections.splice(index, 1);
+                    this.updateConnectionsList();
+                    this.renderFlowchart();
+                    this.triggerAutoSave();
+                }
+            }
+
+            // Cookie management methods
+            saveToCookies() {
+                try {
+                    const projectData = {
+                        version: '1.0',
+                        timestamp: new Date().toISOString(),
+                        config: document.getElementById('configText')?.value || '',
+                        styles: this.currentStyles,
+                        nodes: Object.fromEntries(this.nodes),
+                        nodePositions: Object.fromEntries(this.nodePositions),
+                        connections: this.connections,
+                        selectedNode: this.selectedNode,
+                        viewState: {
+                            scale: this.scale,
+                            translateX: this.translateX,
+                            translateY: this.translateY
+                        }
+                    };
+                    
+                    const jsonData = JSON.stringify(projectData);
+                    
+                    // Always try localStorage first as it's more reliable
+                    try {
+                        localStorage.setItem('flowchart_data', jsonData);
+                        console.log('Data saved to localStorage');
+                    } catch (storageError) {
+                        console.warn('localStorage failed, trying cookies:', storageError);
+                        // Fallback to cookies if localStorage fails
+                        if (jsonData.length < 4000) {
+                            document.cookie = `flowchart_data=${encodeURIComponent(jsonData)}; path=/; max-age=31536000`; // 1 year
+                            console.log('Data saved to cookies');
+                        } else {
+                            console.error('Data too large for cookies and localStorage failed');
+                            throw new Error('Unable to save data - too large for cookies and localStorage unavailable');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                    this.showSaveError(error.message);
+                }
+            }
+
+            loadFromCookies() {
+                try {
+                    let jsonData = null;
+                    
+                    // Try localStorage first (more reliable)
+                    try {
+                        jsonData = localStorage.getItem('flowchart_data');
+                        if (jsonData) {
+                            console.log('Data loaded from localStorage');
+                        }
+                    } catch (storageError) {
+                        console.warn('localStorage not available, trying cookies:', storageError);
+                    }
+                    
+                    // If not in localStorage, try cookies
+                    if (!jsonData) {
+                        const cookies = document.cookie.split(';');
+                        for (let cookie of cookies) {
+                            const [name, value] = cookie.trim().split('=');
+                            if (name === 'flowchart_data') {
+                                jsonData = decodeURIComponent(value);
+                                console.log('Data loaded from cookies');
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (jsonData) {
+                        const projectData = JSON.parse(jsonData);
+                        
+                        // Restore configuration
+                        if (projectData.config) {
+                            const configElement = document.getElementById('configText');
+                            if (configElement) {
+                                configElement.value = projectData.config;
+                            }
+                        }
+                        
+                        // Restore styles
+                        if (projectData.styles) {
+                            this.currentStyles = { ...this.defaultStyles, ...projectData.styles };
+                            this.updateStyleInputs();
+                        }
+                        
+                        // Restore nodes with full properties
+                        if (projectData.nodes) {
+                            this.nodes = new Map(Object.entries(projectData.nodes));
+                        }
+                        
+                        // Restore connections
+                        if (projectData.connections) {
+                            this.connections = projectData.connections;
+                        }
+                        
+                        // Restore node positions
+                        if (projectData.nodePositions) {
+                            this.nodePositions = new Map(Object.entries(projectData.nodePositions));
+                        }
+                        
+                        // Restore selected node
+                        if (projectData.selectedNode) {
+                            this.selectedNode = projectData.selectedNode;
+                        }
+                        
+                        // Restore view state
+                        if (projectData.viewState) {
+                            this.scale = projectData.viewState.scale || 1;
+                            this.translateX = projectData.viewState.translateX || 0;
+                            this.translateY = projectData.viewState.translateY || 0;
+                            this.updateTransform();
+                        }
+                        
+                        // Render the loaded flowchart
+                        this.renderFlowchart();
+                        this.updateSelectedNodeUI();
+                        
+                        return true;
+                    }
+                } catch (error) {
+                    console.error('Error loading saved data:', error);
+                    this.showLoadError(error.message);
+                }
+                return false;
+            }
+
+            // Auto-save trigger methods
+            triggerAutoSave() {
+                // Debounce auto-save to avoid too frequent saves
+                if (this.autoSaveTimeout) {
+                    clearTimeout(this.autoSaveTimeout);
+                }
+                this.autoSaveTimeout = setTimeout(() => {
+                    this.saveToCookies();
+                    this.showAutoSaveIndicator();
+                }, 1000); // Save 1 second after last change
+            }
+
+            // Show auto-save indicator
+            showAutoSaveIndicator() {
+                // Create or update auto-save indicator
+                let indicator = document.getElementById('autoSaveIndicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'autoSaveIndicator';
+                    indicator.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: #4CAF50;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        z-index: 10000;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                    `;
+                    document.body.appendChild(indicator);
+                }
+                
+                indicator.textContent = 'Auto-saved';
+                indicator.style.opacity = '1';
+                
+                // Hide after 2 seconds
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                }, 2000);
+            }
+
+            // Show save error indicator
+            showSaveError(message) {
+                let indicator = document.getElementById('autoSaveIndicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'autoSaveIndicator';
+                    indicator.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: #f44336;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        z-index: 10000;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                    `;
+                    document.body.appendChild(indicator);
+                }
+                
+                indicator.textContent = `Save failed: ${message}`;
+                indicator.style.background = '#f44336';
+                indicator.style.opacity = '1';
+                
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                }, 5000);
+            }
+
+            // Show load error indicator
+            showLoadError(message) {
+                let indicator = document.getElementById('autoSaveIndicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'autoSaveIndicator';
+                    indicator.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: #ff9800;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        z-index: 10000;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                    `;
+                    document.body.appendChild(indicator);
+                }
+                
+                indicator.textContent = `Load failed: ${message}`;
+                indicator.style.background = '#ff9800';
+                indicator.style.opacity = '1';
+                
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                }, 5000);
+            }
+
+            // Auto-save for view changes (zoom/pan) with longer delay
+            triggerViewAutoSave() {
+                if (this.viewAutoSaveTimeout) {
+                    clearTimeout(this.viewAutoSaveTimeout);
+                }
+                this.viewAutoSaveTimeout = setTimeout(() => {
+                    this.saveToCookies();
+                    this.showAutoSaveIndicator();
+                }, 3000); // Save 3 seconds after last view change
+            }
+
+            // Clear all saved data
+            clearSavedData() {
+                try {
+                    // Clear localStorage
+                    localStorage.removeItem('flowchart_data');
+                    
+                    // Clear cookies
+                    document.cookie = 'flowchart_data=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+                    
+                    console.log('All saved data cleared');
+                } catch (error) {
+                    console.error('Error clearing saved data:', error);
+                }
+            }
+
+            // Check if auto-save is available
+            isAutoSaveAvailable() {
+                try {
+                    // Test localStorage
+                    const testKey = 'flowchart_test';
+                    localStorage.setItem(testKey, 'test');
+                    localStorage.removeItem(testKey);
+                    return true;
+                } catch (error) {
+                    console.warn('Auto-save not available:', error);
+                    return false;
+                }
+            }
+
+            // Show auto-save unavailable warning
+            showAutoSaveUnavailable() {
+                let indicator = document.getElementById('autoSaveIndicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'autoSaveIndicator';
+                    indicator.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: #ff9800;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        z-index: 10000;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                    `;
+                    document.body.appendChild(indicator);
+                }
+                
+                indicator.textContent = 'Auto-save unavailable - use Export to save your work';
+                indicator.style.background = '#ff9800';
+                indicator.style.opacity = '1';
+                
+                // Hide after 10 seconds
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                }, 10000);
+            }
+
+            // Show position saved indicator
+            showPositionSavedIndicator() {
+                let indicator = document.getElementById('positionSavedIndicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'positionSavedIndicator';
+                    indicator.style.cssText = `
+                        position: fixed;
+                        top: 60px;
+                        right: 20px;
+                        background: #2196F3;
+                        color: white;
+                        padding: 6px 12px;
+                        border-radius: 4px;
+                        font-size: 11px;
+                        z-index: 10000;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                    `;
+                    document.body.appendChild(indicator);
+                }
+                
+                indicator.textContent = 'Position saved';
+                indicator.style.background = '#2196F3';
+                indicator.style.opacity = '1';
+                
+                // Hide after 1.5 seconds
+                setTimeout(() => {
+                    indicator.style.opacity = '0';
+                }, 1500);
+            }
         }
 
         // Global variables and functions
@@ -964,6 +2314,12 @@
                 flowchartBuilder = new FlowchartBuilder();
             } else {
                 flowchartBuilder.generateFlowchart();
+            }
+        }
+
+        function resetPositions() {
+            if (flowchartBuilder) {
+                flowchartBuilder.resetPositions();
             }
         }
 
@@ -1017,11 +2373,141 @@
             }
         }
 
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.config-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Style update functions
+        function updateNodeStyle() {
+            if (flowchartBuilder) {
+                flowchartBuilder.updateNodeStyle();
+            }
+        }
+
+        function updateConnectionStyle() {
+            if (flowchartBuilder) {
+                flowchartBuilder.updateConnectionStyle();
+            }
+        }
+
+        function applyStylesToAll() {
+            if (flowchartBuilder) {
+                flowchartBuilder.applyStylesToAll();
+            }
+        }
+
+        function resetStyles() {
+            if (flowchartBuilder) {
+                flowchartBuilder.resetStyles();
+            }
+        }
+
+        function clearFlowchart() {
+            if (flowchartBuilder) {
+                flowchartBuilder.clearFlowchart();
+            }
+        }
+
+        function clearSavedData() {
+            if (flowchartBuilder) {
+                if (confirm('Are you sure you want to clear all saved data? This will remove any auto-saved flowchart data.')) {
+                    flowchartBuilder.clearSavedData();
+                    alert('Saved data cleared successfully.');
+                }
+            }
+        }
+
+        // Export/Import functions
+        function exportProject() {
+            if (flowchartBuilder) {
+                flowchartBuilder.exportProject();
+            }
+        }
+
+        function importProject(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (flowchartBuilder) {
+                        flowchartBuilder.importProject(e.target.result);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Node management functions
+        function addNewNode() {
+            if (flowchartBuilder) {
+                flowchartBuilder.addNewNode();
+            }
+        }
+
+        function updateSelectedNodeName() {
+            if (flowchartBuilder) {
+                flowchartBuilder.updateSelectedNodeName();
+            }
+        }
+
+        function updateSelectedNodeShape() {
+            if (flowchartBuilder) {
+                flowchartBuilder.updateSelectedNodeShape();
+            }
+        }
+
+        function updateSelectedNodeStyle() {
+            if (flowchartBuilder) {
+                flowchartBuilder.updateSelectedNodeStyle();
+            }
+        }
+
+        function deleteSelectedNode() {
+            if (flowchartBuilder) {
+                flowchartBuilder.deleteSelectedNode();
+            }
+        }
+
+        // Connection management functions
+        function addConnection() {
+            if (flowchartBuilder) {
+                flowchartBuilder.addConnection();
+            }
+        }
+
+        // Quick shape change function
+        function setNodeShape(shape) {
+            if (flowchartBuilder && flowchartBuilder.selectedNode) {
+                document.getElementById('selectedNodeShape').value = shape;
+                flowchartBuilder.updateSelectedNodeShape();
+            }
+        }
+
         // Initialize the application
         document.addEventListener('DOMContentLoaded', () => {
             console.log('DOM loaded, initializing flowchart builder...');
             flowchartBuilder = new FlowchartBuilder();
             console.log('Flowchart builder initialized');
+
+            // Initialize style inputs
+            if (flowchartBuilder) {
+                flowchartBuilder.updateStyleInputs();
+            }
 
             // Add live updates
             const configTextarea = document.getElementById('configText');
@@ -1036,6 +2522,7 @@
                     console.log('Live update triggered');
                     if (flowchartBuilder) {
                         flowchartBuilder.generateFlowchart();
+                        flowchartBuilder.triggerAutoSave();
                     }
                 }, 500); // 500ms delay
             });
@@ -1046,6 +2533,7 @@
                     console.log('Paste update triggered');
                     if (flowchartBuilder) {
                         flowchartBuilder.generateFlowchart();
+                        flowchartBuilder.triggerAutoSave();
                     }
                 }, 100);
             });
